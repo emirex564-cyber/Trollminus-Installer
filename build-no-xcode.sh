@@ -26,6 +26,17 @@ done
 
 CFLAGS="-isysroot $SDK -arch $ARCH -miphoneos-version-min=$MIN_IOS -fobjc-arc -fblocks -fmodules -O2 -Wno-deprecated-declarations -DCPUFAMILY_ARM_COLL=0x12345678 -DCPUFAMILY_ARM_TAHITI=0x12345679 $INCLUDES"
 
+for required in \
+    "$ROOT/bootstrap_1800.tar.zst" \
+    "$ROOT/bootstrap_1900.tar.zst" \
+    "$ROOT/BaseBin/basebin.tar" \
+    "$ROOT/BaseBin/basebin.tc"; do
+    if [ ! -f "$required" ]; then
+        echo "missing required jailbreak resource: $required" >&2
+        exit 1
+    fi
+done
+
 rm -rf "$OUT"
 mkdir -p "$OBJ" "$APP/Frameworks"
 
@@ -157,6 +168,28 @@ mkdir -p "$APP/Resources"
 find "$ROOT/Application/Dopamine/Resources" -maxdepth 1 -type f ! -name '.gitignore' -exec cp {} "$APP/Resources/" \;
 cp "$ROOT/BaseBin/basebin.tar" "$APP/Resources/basebin.tar"
 cp "$ROOT/BaseBin/basebin.tc" "$APP/Resources/basebin.tc"
+# These files are referenced by the Xcode target as project resources even
+# though they live outside Application/Dopamine/Resources in the repository.
+# Keep them in the IPA or DOBootstrapper cannot create /var/jb.
+for resource in \
+    "$ROOT/bootstrap_1800.tar.zst" \
+    "$ROOT/bootstrap_1900.tar.zst" \
+    "$ROOT/Packages/additional/launchctl_1_1.2.0_iphoneos-arm64.deb" \
+    "$ROOT/Packages/libkrw-provider/libkrw-dopamine.deb" \
+    "$ROOT/Packages/libroot/libroot.deb" \
+    "$ROOT/Packages/basebin-link/basebin-link.deb" \
+    "$ROOT/Application/Dopamine/UI/PkgManagers/PkgManagers.plist" \
+    "$ROOT/Application/Dopamine/UI/Themes/Themes.plist" \
+    "$ROOT/Application/Dopamine/UI/Settings/Credits.plist"; do
+    if [ -f "$resource" ]; then
+        cp "$resource" "$APP/Resources/"
+    fi
+done
+for localization in "$ROOT"/Application/Dopamine/*.lproj; do
+    if [ -d "$localization" ]; then
+        cp -R "$localization" "$APP/"
+    fi
+done
 rm -f "$APP/Resources/sileo.deb" "$APP/Resources/zebra.deb" "$APP/Resources/sileo-persona-fixed.bin.zst" "$APP/Resources/giveMeRoot-sileo-fixed.bin.zst" "$APP/Resources/LICENSE_Sileo.md" "$APP/Resources/LICENSE_Zebra.md"
 cp "$ROOT/Application/Dopamine/Dopamine.entitlements" "$OUT/Trollminus.entitlements"
 
