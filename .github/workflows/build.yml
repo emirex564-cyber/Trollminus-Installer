@@ -1,0 +1,33 @@
+name: Build Trollminus Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout overlay
+        uses: actions/checkout@v4
+
+      - name: Xcode Setup
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.3'
+
+      - name: Build
+        run: |
+          set -euxo pipefail
+          ./build.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trollminus-Installer-iPhone11-27.2.1
+          path: Application/Trollminus-Installer.ipa
+          if-no-files-found: error
