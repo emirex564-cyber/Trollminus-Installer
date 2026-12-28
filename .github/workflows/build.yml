@@ -41,7 +41,7 @@ jobs:
       - name: Build
         run: |
           set -euxo pipefail
-          ./build.sh
+          bash build.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
