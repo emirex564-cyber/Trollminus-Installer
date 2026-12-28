@@ -14,6 +14,7 @@ import plistlib
 import sys
 
 root = Path(sys.argv[1])
+
 info = root / "Application/Dopamine/Info.plist"
 data = plistlib.loads(info.read_bytes())
 data["CFBundleDisplayName"] = "Trollminus Installer"
@@ -28,19 +29,13 @@ pkg.write_text("""<?xml version="1.0" encoding="UTF-8"?>
 
 bootstrap = root / "Application/Dopamine/Jailbreak/DOBootstrapper.m"
 text = bootstrap.read_text()
-text = text.replace(
-    'NSError *error = [self installPackageManagers];
-        if (error) return error;',
-    '// Trollminus does not install Sileo or Zebra.'
-)
-text = text.replace(
-    '    NSError *helperError = [self repairSileoRootHelper];
+text = text.replace("""NSError *error = [self installPackageManagers];
+        if (error) return error;""", "// Trollminus does not install Sileo or Zebra.")
+text = text.replace("""    NSError *helperError = [self repairSileoRootHelper];
     if (helperError) return helperError;
     NSError *sileoError = [self repairSileoExecutable];
     if (sileoError) return sileoError;
-',
-    ''
-)
+""", "")
 bootstrap.write_text(text)
 
 makefile = root / "Application/Makefile"
