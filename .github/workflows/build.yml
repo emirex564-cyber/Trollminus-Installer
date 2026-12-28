@@ -20,6 +20,16 @@ jobs:
         with:
           xcode-version: '26.3'
 
+      - name: Install Procursus tools
+        uses: dhinakg/procursus-action@main
+        with:
+          packages: ldid findutils sed coreutils make
+
+      - name: Install GNU Make
+        run: |
+          brew install make
+          echo "PATH=$(brew --prefix make)/libexec/gnubin:$PATH" >> "$GITHUB_ENV"
+
       - name: Build
         run: |
           set -euxo pipefail
