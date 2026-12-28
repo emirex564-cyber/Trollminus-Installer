@@ -17,6 +17,13 @@ root = Path(sys.argv[1])
 
 info = root / "Application/Dopamine/Info.plist"
 data = plistlib.loads(info.read_bytes())
+data["CFBundleIdentifier"] = "com.emirex564.trollminus-installer"
+data["CFBundleExecutable"] = "TrollminusInstaller"
+data["CFBundlePackageType"] = "APPL"
+data["CFBundleShortVersionString"] = "1.0"
+data["CFBundleVersion"] = "1"
+data["MinimumOSVersion"] = "15.0"
+data["UIDeviceFamily"] = [1, 2]
 data["CFBundleDisplayName"] = "Trollminus Installer"
 data["CFBundleName"] = "Trollminus Installer"
 info.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
@@ -37,6 +44,11 @@ text = text.replace("""    NSError *helperError = [self repairSileoRootHelper];
     if (sileoError) return sileoError;
 """, "")
 bootstrap.write_text(text)
+
+for name in ("sileo.deb", "zebra.deb", "sileo-persona-fixed.bin.zst", "giveMeRoot-sileo-fixed.bin.zst", "LICENSE_Sileo.md", "LICENSE_Zebra.md"):
+    path = root / "Application/Dopamine/Resources" / name
+    if path.exists():
+        path.unlink()
 
 makefile = root / "Application/Makefile"
 text = makefile.read_text()
