@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-large
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: Checkout overlay
         uses: actions/checkout@v4
