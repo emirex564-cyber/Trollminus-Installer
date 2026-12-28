@@ -5,6 +5,11 @@ ROOT="$(pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+if [ -z "${THEOS:-}" ]; then
+    git clone --depth 1 https://github.com/theos/theos "$WORK/theos"
+    export THEOS="$WORK/theos"
+fi
+
 git clone --depth 1 --recurse-submodules https://github.com/EliasGabr/Dopamine-iPhone11 "$WORK/source"
 cp "$ROOT/Overlay/DOPkgManagerPickerViewController.m" "$WORK/source/Application/Dopamine/UI/PkgManagers/DOPkgManagerPickerViewController.m"
 
