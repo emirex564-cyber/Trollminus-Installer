@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-large
     steps:
       - name: Checkout overlay
         uses: actions/checkout@v4
@@ -23,6 +23,7 @@ jobs:
       - name: Verify Apple toolchain
         run: |
           set -euxo pipefail
+          uname -m
           xcode-select -p
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-path
