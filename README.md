@@ -25,7 +25,7 @@ This is jailbreak-persistent app management: applications remain available while
 
 The repository includes `build-no-xcode.sh` for the modified full source tree. It uses clang, a Theos iPhoneOS SDK, and ldid; it does not call `xcodebuild`.
 
-From the extracted modified source tree:
+From the extracted modified source tree, after building the payload and Debian packages with the patched Makefiles:
 
 ```sh
 chmod +x build-no-xcode.sh
