@@ -29,11 +29,16 @@ pkg.write_text("""<?xml version="1.0" encoding="UTF-8"?>
 bootstrap = root / "Application/Dopamine/Jailbreak/DOBootstrapper.m"
 text = bootstrap.read_text()
 text = text.replace(
-    'NSError *error = [self installPackageManagers];\n        if (error) return error;',
+    'NSError *error = [self installPackageManagers];
+        if (error) return error;',
     '// Trollminus does not install Sileo or Zebra.'
 )
 text = text.replace(
-    '    NSError *helperError = [self repairSileoRootHelper];\n    if (helperError) return helperError;\n    NSError *sileoError = [self repairSileoExecutable];\n    if (sileoError) return sileoError;\n',
+    '    NSError *helperError = [self repairSileoRootHelper];
+    if (helperError) return helperError;
+    NSError *sileoError = [self repairSileoExecutable];
+    if (sileoError) return sileoError;
+',
     ''
 )
 bootstrap.write_text(text)
@@ -50,6 +55,7 @@ makefile.write_text(text)
 PY
 
 cd "$WORK/source"
-make -C Application clean all
+./Application/Dopamine/Resources/download_bootstraps.sh
+make NIGHTLY=1
 mkdir -p "$ROOT/Application"
 cp Application/Trollminus-Installer.ipa "$ROOT/Application/Trollminus-Installer.ipa"
