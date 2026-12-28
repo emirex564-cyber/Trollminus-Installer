@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euo pipefail
+
+ROOT="$(pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+git clone --depth 1 https://github.com/EliasGabr/Dopamine-iPhone11 "$WORK/source"
+cp "$ROOT/Overlay/DOPkgManagerPickerViewController.m" "$WORK/source/Application/Dopamine/UI/PkgManagers/DOPkgManagerPickerViewController.m"
+
+python3 - "$WORK/source" <<'PY'
+from pathlib import Path
+import plistlib
+import sys
+
+root = Path(sys.argv[1])
+info = root / "Application/Dopamine/Info.plist"
+data = plistlib.loads(info.read_bytes())
+data["CFBundleDisplayName"] = "Trollminus Installer"
+data["CFBundleName"] = "Trollminus Installer"
+info.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+
+pkg = root / "Application/Dopamine/UI/PkgManagers/PkgManagers.plist"
+pkg.write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><array/></plist>
+""")
+
+bootstrap = root / "Application/Dopamine/Jailbreak/DOBootstrapper.m"
+text = bootstrap.read_text()
+text = text.replace(
+    'NSError *error = [self installPackageManagers];\n        if (error) return error;',
+    '// Trollminus does not install Sileo or Zebra.'
+)
+text = text.replace(
+    '    NSError *helperError = [self repairSileoRootHelper];\n    if (helperError) return helperError;\n    NSError *sileoError = [self repairSileoExecutable];\n    if (sileoError) return sileoError;\n',
+    ''
+)
+bootstrap.write_text(text)
+
+makefile = root / "Application/Makefile"
+text = makefile.read_text()
+text = text.replace("all: Dopamine.ipa", "all: Trollminus-Installer.ipa")
+text = text.replace("Dopamine.ipa:", "Trollminus-Installer.ipa:")
+text = text.replace("rm -rf Payload Dopamine.ipa", "rm -rf Payload Trollminus-Installer.ipa")
+text = text.replace("zip -Ar Dopamine.ipa Payload", "zip -Ar Trollminus-Installer.ipa Payload")
+text = text.replace("cp Dopamine.ipa Dopamine.tipa", "cp Trollminus-Installer.ipa Trollminus-Installer.tipa")
+text = text.replace("rm -rf build Payload Dopamine.ipa Dopamine.tipa", "rm -rf build Payload Trollminus-Installer.ipa Trollminus-Installer.tipa")
+makefile.write_text(text)
+PY
+
+cd "$WORK/source"
+make -C Application clean all
+mkdir -p "$ROOT/Application"
+cp Application/Trollminus-Installer.ipa "$ROOT/Application/Trollminus-Installer.ipa"
