@@ -19,3 +19,19 @@ The workflow compiles the upstream source in CI and applies the files in `Overla
 ## Scope
 
 This is jailbreak-persistent app management: applications remain available while the Dopamine/Trollminus environment is active. It is not the historical TrollStore CoreTrust permasigning bug and does not make iOS 27 accept arbitrary signatures after a reboot without rejailbreaking.
+
+
+## Local build without Xcode
+
+The repository includes `build-no-xcode.sh` for the modified full source tree. It uses clang, a Theos iPhoneOS SDK, and ldid; it does not call `xcodebuild`.
+
+From the extracted modified source tree:
+
+```sh
+chmod +x build-no-xcode.sh
+SDKROOT=/path/to/theos/sdks/iPhoneOS16.5.sdk \
+PATH=/path/to/shims:$PATH \
+./build-no-xcode.sh
+```
+
+The output is `Application/Trollminus-Installer.ipa`. The macOS package step uses `build-deb.sh` because macOS does not ship `dpkg-deb`.
