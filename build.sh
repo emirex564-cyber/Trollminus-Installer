@@ -5,7 +5,7 @@ ROOT="$(pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-git clone --depth 1 https://github.com/EliasGabr/Dopamine-iPhone11 "$WORK/source"
+git clone --depth 1 --recurse-submodules https://github.com/EliasGabr/Dopamine-iPhone11 "$WORK/source"
 cp "$ROOT/Overlay/DOPkgManagerPickerViewController.m" "$WORK/source/Application/Dopamine/UI/PkgManagers/DOPkgManagerPickerViewController.m"
 
 python3 - "$WORK/source" <<'PY'
