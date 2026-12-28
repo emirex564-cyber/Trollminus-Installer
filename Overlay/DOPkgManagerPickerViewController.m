@@ -113,7 +113,7 @@ static NSString *const TrollminusAppRoot = @"/var/jb/Applications";
         NSString *command = [NSString stringWithFormat:
             @"app=$(find '%@' -maxdepth 2 -name Info.plist -exec sh -c "
              "'/usr/libexec/PlistBuddy -c \"Print :CFBundleIdentifier\" \"$1\" 2>/dev/null | "
-             "grep -qxF \"%sandbox\" && dirname \"$1\"' sh {} \\; -print -quit); "
+             "grep -qxF \"%@\" && dirname \"$1\"' sh {} \\; -print -quit); "
              "test -n \"$app\" && uicache -u \"$app\" && rm -rf \"$app\"",
              TrollminusAppRoot, quotedID];
         NSError *error = nil;
